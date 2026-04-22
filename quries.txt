@@ -1,0 +1,112 @@
+DROP TABLE IF EXISTS master_plans;
+
+CREATE TABLE master_plans (
+    plan_id INT AUTO_INCREMENT PRIMARY KEY,
+    subject_id INT NOT NULL,
+    day_number INT NOT NULL,
+    topic VARCHAR(255) NOT NULL,
+    youtube_link VARCHAR(255),
+    duration_type ENUM('2_weeks','1_month','3_months') NOT NULL,
+    UNIQUE KEY uniq_plan (subject_id, duration_type, day_number),
+    FOREIGN KEY (subject_id) REFERENCES subjects(subject_id)
+        ON DELETE CASCADE
+);
+
+
+INSERT IGNORE INTO master_plans (subject_id, day_number, topic, youtube_link, duration_type)
+SELECT s.subject_id, d.day_number, d.topic, d.youtube_link, '2_weeks'
+FROM subjects s
+JOIN (
+    SELECT 1 AS day_number, 'Introduction to Python' AS topic, 'httpsyoutu.berfscVS0vtbw' AS youtube_link UNION ALL
+    SELECT 2, 'Variables & Data Types', 'httpsyoutu.bekqtD5dpn9C8' UNION ALL
+    SELECT 3, 'Input & Output', 'httpsyoutu.beYfO28Ihehbk' UNION ALL
+    SELECT 4, 'Operators', 'httpsyoutu.bevLqTf2b6GZw' UNION ALL
+    SELECT 5, 'If-Else Conditions', 'httpsyoutu.bef4KOjWS_KZs' UNION ALL
+    SELECT 6, 'Loops', 'httpsyoutu.be6iF8Xb7Z3wQ' UNION ALL
+    SELECT 7, 'Break & Continue', 'httpsyoutu.beFZz9cF4nK-s' UNION ALL
+    SELECT 8, 'Lists', 'httpsyoutu.beEaz5e6M8tL4' UNION ALL
+    SELECT 9, 'Tuples & Sets', 'httpsyoutu.be5R1EOgZ0X7E' UNION ALL
+    SELECT 10, 'Dictionaries', 'httpsyoutu.bedaefaLgNkw0' UNION ALL
+    SELECT 11, 'Functions', 'httpsyoutu.beNSbOtYzIQI0' UNION ALL
+    SELECT 12, 'Lambda Functions', 'httpsyoutu.be25ovCm9jKfA' UNION ALL
+    SELECT 13, 'Modules & Packages', 'httpsyoutu.beCqvZ3vGoGs0' UNION ALL
+    SELECT 14, 'Mini Project & Revision', 'httpsyoutu.be8ext9G7xspg'
+) d
+WHERE s.subject_name = 'Python Programming';
+
+
+INSERT IGNORE INTO master_plans (subject_id, day_number, topic, youtube_link, duration_type)
+SELECT s.subject_id, d.day_number, d.topic, d.youtube_link, '2_weeks'
+FROM subjects s
+JOIN (
+    SELECT 1 AS day_number, 'Introduction to Web & HTML' AS topic, 'httpsyoutu.bepQN-pnXPaVg' AS youtube_link
+    UNION ALL SELECT 2, 'HTML Elements & Forms', 'httpsyoutu.beqz0aGYrrlhU'
+    UNION ALL SELECT 3, 'CSS Basics', 'httpsyoutu.beyfoY53QXEnI'
+    UNION ALL SELECT 4, 'CSS Layouts & Flexbox', 'httpsyoutu.beJJSoEo8JSnc'
+    UNION ALL SELECT 5, 'JavaScript Basics', 'httpsyoutu.beW6NZfCO5SIk'
+    UNION ALL SELECT 6, 'JS Functions & Events', 'httpsyoutu.behdI2bqOjy3c'
+    UNION ALL SELECT 7, 'DOM Manipulation', 'httpsyoutu.be0ik6X4DJKCc'
+    UNION ALL SELECT 8, 'Responsive Design', 'httpsyoutu.besrvUrASNj0s'
+    UNION ALL SELECT 9, 'Bootstrap Basics', 'httpsyoutu.be5GcQtLDGXy8'
+    UNION ALL SELECT 10, 'Intro to Backend', 'httpsyoutu.beZ1RJmh_OqeA'
+    UNION ALL SELECT 11, 'HTTP & REST APIs', 'httpsyoutu.beQ-BpqyOT3a8'
+    UNION ALL SELECT 12, 'Frontend + Backend Flow', 'httpsyoutu.benu_pCVPKzTk'
+    UNION ALL SELECT 13, 'Mini Project', 'httpsyoutu.be8ext9G7xspg'
+    UNION ALL SELECT 14, 'Revision', 'httpsyoutu.be8ext9G7xspg'
+) d
+WHERE s.subject_name = 'Web Development';
+
+
+
+INSERT IGNORE INTO master_plans (subject_id, day_number, topic, youtube_link, duration_type)
+SELECT s.subject_id, d.day_number, d.topic, d.youtube_link, '2_weeks'
+FROM subjects s
+JOIN (
+    SELECT 
+        1 AS day_number,
+        'Introduction to DSA' AS topic,
+        'httpsyoutu.be8hly31xKli0' AS youtube_link
+    UNION ALL SELECT 2, 'Time & Space Complexity', 'httpsyoutu.bemV3wrLBbuuE'
+    UNION ALL SELECT 3, 'Arrays', 'httpsyoutu.ben60Dn0UsbEk'
+    UNION ALL SELECT 4, 'Strings', 'httpsyoutu.be5Ym-dOS9ssA'
+    UNION ALL SELECT 5, 'Linked Lists', 'httpsyoutu.beqp8u-frRAnU'
+    UNION ALL SELECT 6, 'Stacks', 'httpsyoutu.beKInG04mAjO0'
+    UNION ALL SELECT 7, 'Queues', 'httpsyoutu.beXuCbpw6Bj1U'
+    UNION ALL SELECT 8, 'Recursion', 'httpsyoutu.beIJDJ0kBx2LM'
+    UNION ALL SELECT 9, 'Searching Algorithms', 'httpsyoutu.beP3YID7liBug'
+    UNION ALL SELECT 10, 'Sorting Algorithms', 'httpsyoutu.bekgBjXUE_Nwc'
+    UNION ALL SELECT 11, 'Hashing', 'httpsyoutu.beMfhjkfocRR0'
+    UNION ALL SELECT 12, 'Trees', 'httpsyoutu.beoSWTXtMglKE'
+    UNION ALL SELECT 13, 'Graphs', 'httpsyoutu.bepcKY4hjDrxk'
+    UNION ALL SELECT 14, 'Practice & Revision', 'httpsyoutu.be8ext9G7xspg'
+) d
+WHERE s.subject_name = 'Data Structures & Algorithms';
+
+
+
+INSERT IGNORE INTO master_plans (subject_id, day_number, topic, youtube_link, duration_type)
+SELECT s.subject_id, d.day_number, d.topic, d.youtube_link, '2_weeks'
+FROM subjects s
+JOIN (
+    SELECT 
+        1 AS day_number,
+        'Introduction to ML' AS topic,
+        'httpsyoutu.beGwIo3gDZCVQ' AS youtube_link
+    UNION ALL SELECT 2, 'Types of ML', 'httpsyoutu.beukzFI9rgwfU'
+    UNION ALL SELECT 3, 'Python for ML', 'httpsyoutu.berfscVS0vtbw'
+    UNION ALL SELECT 4, 'NumPy Basics', 'httpsyoutu.beQUT1VHiLmmI'
+    UNION ALL SELECT 5, 'Pandas Basics', 'httpsyoutu.bevmEHCJofslg'
+    UNION ALL SELECT 6, 'Data Visualization', 'httpsyoutu.be0P7QnIQDBJY'
+    UNION ALL SELECT 7, 'Data Preprocessing', 'httpsyoutu.be5o2K0r4x0pI'
+    UNION ALL SELECT 8, 'Linear Regression', 'httpsyoutu.benk2CQITm_eo'
+    UNION ALL SELECT 9, 'Logistic Regression', 'httpsyoutu.beyIYKR4sgzI8'
+    UNION ALL SELECT 10, 'KNN Algorithm', 'httpsyoutu.be4HKqjENq9OU'
+    UNION ALL SELECT 11, 'Decision Trees', 'httpsyoutu.be7VeUPuFGJHk'
+    UNION ALL SELECT 12, 'Model Evaluation', 'httpsyoutu.be85dtiMz9tSo'
+    UNION ALL SELECT 13, 'Mini ML Project', 'httpsyoutu.be8ext9G7xspg'
+    UNION ALL SELECT 14, 'Revision', 'httpsyoutu.be8ext9G7xspg'
+) d
+WHERE s.subject_name = 'Machine Learning';
+
+
+

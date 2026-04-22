@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      .navi {
+        height: 50px;
+        background-color: #f7f5f8;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+      }
+      .nav-img {
+        width: 40px;
+        height: 40px;
+        margin-right: 1270px;
+        border-radius: 8px;
+      }
+      nav button {
+        background-color: #f59e0b;
+        margin-right: 30px;
+        border-radius: 7px;
+        padding: 3px;
+        font-size: 16px;
+        font-weight: 38px;
+        font-family: "Times New Roman", Times, serif;
+        border: none;
+        width: 65px;
+        height: 23px;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+      }
+      nav button:hover {
+        font-weight: 40px;
+        font-size: 17px;
+        border-radius: 8px;
+        width: 70px;
+        height: 24px;
+      }
+      .main {
+        background: linear-gradient(135deg, #1f6f78, #2f9aa0);
+        height: 600px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .maincontent {
+        height: 500px;
+        width: 560px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .ai {
+        color: #eaf6ff;
+        background: rgba(255, 255, 255, 0.15);
+        width: 250px;
+        height: 25px;
+        padding: 5px;
+        border-radius: 18px;
+        border: 1px solid gray;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+        margin-bottom: 10px;
+      }
+      .maincontent p {
+        margin: 0;
+        font-family: sans-serif;
+      }
+      #ss {
+        color: white;
+        font-weight: 700;
+        font-size: 64px;
+      }
+      #nh {
+        color: rgb(246, 164, 10);
+        font-weight: 700;
+        font-size: 64px;
+        margin-bottom: 15px;
+      }
+      #p {
+        color: #e4f3fe;
+        font-size: 17px;
+      }
+      .free {
+        width: 500px;
+        height: 100px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .freebtn {
+        font-family: sans-serif;
+        width: 210px;
+        height: 47px;
+        font-size: 17px;
+        font-weight: 540;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #f7b23b, #f59e0b);
+        border: none;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+      }
+      .freebtn:hover {
+        width: 220px;
+        font-size: 18px;
+        background-color: #ffa201;
+      }
+      .whitemain {
+        background-color: white;
+        height: 750px;
+        border: 1px solid white;
+      }
+      .excel {
+        margin-top: 50px;
+        margin-left: 450px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        padding: 20px;
+        width: 600px;
+        height: 100px;
+        font-weight: bold;
+        font-family: sans-serif;
+        font-size: 20px;
+      }
+      .excel h1,
+      p {
+        margin: 0;
+      }
+      .excel h1 {
+        margin-bottom: 10px;
+      }
+      .excel p {
+        color: rgb(96, 95, 95);
+        font-size: 16px;
+        font-weight: 20;
+      }
+      .boxes {
+        height: 300px;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+      }
+      .box {
+        width: 300px;
+        height: 180px;
+        border-radius: 20px;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+      }
+      .img {
+        margin-left: 15px;
+        margin-top: 20px;
+      }
+      .box h1 {
+        font-size: 18px;
+        padding-left: 15px;
+        font-family: sans-serif;
+      }
+      .box p {
+        font-size: 15px;
+        color: rgb(96, 95, 95);
+        padding-left: 15px;
+        padding-right: 10px;
+        font-family: sans-serif;
+      }
+      .last {
+        height: 250px;
+        margin-bottom: 0px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background-color: rgb(235, 253, 248);
+        border-radius: 15px;
+      }
+      .last h1 {
+        font-weight: 770;
+        font-family: sans-serif;
+        font-size: 30px;
+      }
+      .last p {
+        color: rgb(96, 95, 95);
+        font-size: 17px;
+        font-family: sans-serif;
+      }
+      .btn {
+        margin-top: 20px;
+        color: rgb(252, 251, 251);
+        background-color: #1a69a5;
+        padding: 10px;
+        font-weight: 400;
+        font-size: 17px;
+        border: none;
+        border-radius: 10px;
+        box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.6);
+      }
+      .foot {
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 0px;
+        color: rgb(96, 95, 95);
+        border: 1px solid white;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navi">
+      <img src="{{ url_for('static', filename='logo.png') }}" class="nav-img" alt="StudyBuddy" onerror="this.style.display='none'" />
+      <a href="{{url_for('gotoLogin')}}"><button type="button">Login</button></a
+      >
+      <a href="{{ url_for('register') }}" target="_parent"
+        ><button type="button">Register</button></a
+      >
+    </nav>
+    <section class="main">
+      <div class="maincontent">
+        <div class="ai">✨AI-Powered Study Management</div>
+        <p id="ss">Study Smarter</p>
+        <p id="nh">Not Harder</p>
+        <p id="p">
+          Your personal AI Study companion that plans your schedulen,tracks
+        </p>
+        <p id="p">your progress and helps you master any subject</p>
+        <div class="free">
+          <a href="{{ url_for('register') }}"
+            ><button class="freebtn">Get Started Free -></button></a
+          >
+        </div>
+      </div>
+    </section>
+    <section class="whitemain">
+      <div class="excel">
+        <h1>Everything You Need to Excel</h1>
+        <p>Powerfull tools designed to optimize your learning and</p>
+        <p>helpyou achieve your academic goals</p>
+      </div>
+      <section class="boxes">
+        <div class="box">
+          <img src="1.png" class="img" alt="" />
+          <h1>Smart Study Planner</h1>
+          <p>
+            AI-Powered scheduling based on your prioties, eaxm dates ,and
+            performences
+          </p>
+        </div>
+        <div class="box">
+          <img src="2.png" class="img" />
+          <h1>Focus Tracking</h1>
+          <p>
+            Monitor your concentration and get insights on your study habits
+          </p>
+        </div>
+        <div class="box">
+          <img src="3.png" class="img" />
+          <h1>Performance Analytics</h1>
+          <p>
+            Visualize your progress with detailed charts and weak subject
+            detection
+          </p>
+        </div>
+        <div class="box">
+          <img src="4.png" class="img" />
+          <h1>AI Study Assistant</h1>
+          <p>
+            Get instant help with any topic ,practice questions,and study tips
+          </p>
+        </div>
+      </section>
+      <section class="last">
+        <h1>Ready to Transform Your Study Habits?</h1>
+        <p>
+          Join thousands of students who are studying smarter with StudyBuddy
+        </p>
+        <a href="{{ url_for('register') }}"><button type="button" class="btn">Start learning Now -></button></a>
+      </section>
+    </section>
+    <footer class="foot">
+      <p>© 2025 Study Buddy,Build with ❤️ for learners everywhere.</p>
+    </footer>
+  </body>
+</html>

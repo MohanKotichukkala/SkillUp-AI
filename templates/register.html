@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        .body{
+            background: linear-gradient(135deg,#1F6F78,#2F9AA0);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .reg{
+            width: 395px;
+            height: 480px;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            box-shadow: 1px 1px 5px rgba(0,0,0,0.6);
+        }
+        .img{
+            width: 60px;
+            border-radius: 18px;
+        }
+        form{
+            font-family: sans-serif;
+            font-size: 13px;
+        }
+        input{
+            width: 360px;
+            height: 33px;
+            margin: 8px 0;
+            border-radius: 11px;
+            border: none;
+            background-color: #e0e0e0;
+            text-align: center;
+        }
+        .btn{
+            width: 360px;
+            height: 33px;
+            background-color: #2B7A7F;
+            color: white;
+            border: none;
+            border-radius: 11px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .signin{
+            color:#2B7A7F;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<section class="body">
+    <form method="POST" action="/register_submit">
+        <div class="reg">
+            <img class="img" src="{{ url_for('static', filename='logo.png') }}" alt="StudyBuddy" onerror="this.style.display='none'">
+            <h1>StudyBuddy ✨</h1>
+            <p>Start your learning journey</p>
+
+            Full Name  
+            <input type="text" name="name" placeholder="Enter your name" required>
+
+            Email  
+            <input type="text" name="email" placeholder="Enter your email" required>
+
+            Password  
+            <input type="password" name="password" placeholder="Enter your password" required>
+
+            <button class="btn" type="submit">Create Account</button>
+
+            <p>
+                Already have an account?
+                <a class="signin" href="{{ url_for('gotoLogin') }}"><u>Sign in</u></a>
+            </p>
+        </div>
+    </form>
+</section>
+</body>
+</html>

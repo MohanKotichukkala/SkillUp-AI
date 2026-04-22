@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | StudyBuddy</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        .logo { font-size: 22px; font-weight: 600; margin-bottom: 30px; color: #1e7b8f; }
+        .nav-item {
+            display: block;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #374151;
+        }
+        .nav-item:hover { background: #f3f4f6; }
+        .user-section { margin-top: auto; border-top: 1px solid #e5e7eb; padding-top: 15px; }
+        .nav-item.logout { color: #dc2626; }
+        .main {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-card {
+            width: 395px;
+            min-height: 280px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 32px;
+        }
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1F6F78, #2F9AA0);
+            color: white;
+            font-size: 32px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        h2 { font-size: 22px; margin-bottom: 8px; color: #1f2937; }
+        .email { color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+        .profile-links {
+            display: flex;
+            gap: 12px;
+        }
+        .profile-links a {
+            padding: 10px 20px;
+            background: #1e7b8f;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .profile-links a:hover { background: #155e6b; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">StudyBuddy</div>
+        <a class="nav-item" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="nav-item" href="{{ url_for('subjects') }}">Subjects</a>
+        <a class="nav-item" href="{{ url_for('planner') }}">Planner</a>
+        <a class="nav-item" href="{{ url_for('analytics') }}">Analytics</a>
+        <a class="nav-item" href="{{ url_for('aichat') }}">AI Chat</a>
+        <div class="user-section">
+            <a class="nav-item logout" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    <div class="main">
+        <div class="profile-card">
+            <div class="avatar">{{ (student_name or user)[0]|upper }}</div>
+            <h2>Welcome, {{ student_name or user.split('@')[0] }}</h2>
+            <p class="email">{{ user }}</p>
+            <div class="profile-links">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('analytics') }}">View Stats</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

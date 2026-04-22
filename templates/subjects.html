@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Subjects | StudyBuddy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont;
+        background: #f5f7fb;
+      }
+
+      .container {
+        display: flex;
+        height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 260px;
+        background: white;
+        border-right: 1px solid #e5e7eb;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .logo {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 30px;
+      }
+
+      .nav-item {
+        padding: 12px;
+        border-radius: 8px;
+        color: #555;
+        text-decoration: none;
+        margin-bottom: 8px;
+      }
+
+      .nav-item.active,
+      .nav-item:hover {
+        background: #1e7b8f;
+        color: white;
+      }
+
+      .user-section {
+        margin-top: auto;
+        border-top: 1px solid #e5e7eb;
+        padding-top: 15px;
+      }
+
+      /* Main */
+      .main {
+        flex: 1;
+        padding: 40px;
+        overflow-y: auto;
+      }
+
+      h1 {
+        margin-bottom: 20px;
+      }
+
+      /* Grid */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .card:hover {
+        transform: translateY(-4px);
+      }
+
+      .card img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .card-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+
+      .card-desc {
+        font-size: 14px;
+        color: #666;
+      }
+
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+      }
+
+      .overlay.active {
+        display: flex;
+      }
+
+      .modal {
+        background: white;
+        padding: 25px;
+        border-radius: 14px;
+        width: 350px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .modal h3 {
+        margin-top: 0;
+      }
+
+      select,
+      button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 15px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+      }
+
+      button {
+        background: #1e7b8f;
+        color: white;
+        border: none;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #155e6b;
+      }
+
+      /* Success/result modal */
+      .result-modal {
+        text-align: center;
+        padding: 32px 24px;
+      }
+
+      .result-modal .result-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+
+      .result-modal.success .result-icon { color: #10b981; }
+      .result-modal.error .result-icon { color: #ef4444; }
+
+      .result-modal h3 {
+        font-size: 18px;
+        color: #1f2937;
+        margin-bottom: 8px;
+      }
+
+      .result-modal p {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+
+      .result-modal button {
+        min-width: 120px;
+      }
+
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+      }
+      .btn-add {
+        padding: 10px 20px;
+        background: #1e7b8f;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn-add:hover { background: #155e6b; }
+      .card-actions {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        display: flex;
+        gap: 6px;
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+      .card:hover .card-actions { opacity: 1; }
+      .card { position: relative; }
+      .card-actions button {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        font-size: 14px;
+        border-radius: 6px;
+        background: rgba(255,255,255,0.95);
+        color: #374151;
+        border: 1px solid #e5e7eb;
+      }
+      .card-actions button:hover { background: #f3f4f6; }
+      .card-actions .btn-del { color: #dc2626; }
+      .modal-lg { width: 560px; max-height: 85vh; overflow-y: auto; }
+      .curriculum-section { margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 16px; }
+      .curriculum-section h4 { font-size: 14px; margin-bottom: 12px; color: #374151; }
+      .curriculum-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .curriculum-table th, .curriculum-table td { padding: 8px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+      .curriculum-table th { background: #f9fafb; color: #6b7280; }
+      .curriculum-table input { width: 100%; padding: 6px 8px; font-size: 13px; border: 1px solid #e5e7eb; border-radius: 6px; }
+      .curriculum-add { display: grid; grid-template-columns: 1fr 2fr 2fr auto auto; gap: 8px; align-items: end; margin-top: 12px; }
+      .curriculum-add input, .curriculum-add select { padding: 8px; font-size: 13px; }
+      .curriculum-empty { color: #9ca3af; font-size: 13px; padding: 12px 0; }
+      label { display: block; font-size: 13px; color: #374151; margin-bottom: 4px; }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="logo">📚 StudyBuddy</div>
+
+        <a class="nav-item" href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a class="nav-item active" href="{{ url_for('subjects') }}">Subjects</a>
+        <a class="nav-item" href="{{ url_for('planner') }}">Planner</a>
+        <a class="nav-item" href="{{ url_for('analytics') }}">Analytics</a>
+        <a class="nav-item" href="{{ url_for('aichat') }}">AI Chat</a>
+
+        <div class="user-section">
+          <a class="nav-item" href="{{ url_for('profile') }}">Profile</a>
+          <a class="nav-item" href="{{ url_for('logout') }}">Logout</a>
+        </div>
+      </div>
+
+      <!-- Main -->
+      <div class="main">
+        <div class="header-row">
+          <h1>Available Trainings</h1>
+          <button class="btn-add" onclick="openCreateModal()">+ Add Subject</button>
+        </div>
+
+        <div class="grid" id="subjectsGrid"></div>
+      </div>
+    </div>
+
+    <!-- Enroll Modal -->
+    <div class="overlay" id="overlay">
+      <div class="modal" id="enrollModal">
+        <h3 id="modalTitle"></h3>
+
+        <label>Choose Duration</label>
+        <select id="duration">
+          <option value="2_weeks">2 Weeks</option>
+          <option value="1_month">1 Month</option>
+          <option value="3_months">3 Months</option>
+        </select>
+
+        <button onclick="enroll()">Enroll</button>
+      </div>
+    </div>
+
+    <!-- Create Subject Modal -->
+    <div class="overlay" id="createOverlay">
+      <div class="modal">
+        <h3>Create Subject</h3>
+        <label>Subject Name</label>
+        <input type="text" id="createSubjectName" placeholder="e.g. Python Programming" style="width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;">
+        <button onclick="createSubject()" style="margin-top:15px;">Create</button>
+      </div>
+    </div>
+
+    <!-- Edit Subject Modal (name + curriculum) -->
+    <div class="overlay" id="editOverlay">
+      <div class="modal modal-lg">
+        <h3>Edit Subject</h3>
+        <label>Subject Name</label>
+        <input type="text" id="editSubjectName" style="width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;">
+        <div class="curriculum-section">
+          <h4>Curriculum</h4>
+          <table class="curriculum-table">
+            <thead>
+              <tr><th>Day</th><th>Topic</th><th>YouTube Link</th><th>Duration</th><th></th></tr>
+            </thead>
+            <tbody id="curriculumBody"></tbody>
+          </table>
+          <div class="curriculum-add">
+            <div><label>Day</label><input type="number" id="currDay" min="1" placeholder="1"></div>
+            <div><label>Topic</label><input type="text" id="currTopic" placeholder="Topic"></div>
+            <div><label>YouTube Link</label><input type="text" id="currYoutube" placeholder="https://..."></div>
+            <div><label>Duration</label>
+              <select id="currDuration">
+                <option value="2_weeks">2 Weeks</option>
+                <option value="1_month">1 Month</option>
+                <option value="3_months">3 Months</option>
+              </select>
+            </div>
+            <button onclick="addCurriculumItem()">Add</button>
+          </div>
+        </div>
+        <button onclick="saveEditSubject()" style="margin-top:20px;">Save</button>
+      </div>
+    </div>
+
+    <!-- Result Modal (success/error) -->
+    <div class="overlay" id="resultOverlay">
+      <div class="modal result-modal" id="resultModal">
+        <div class="result-icon" id="resultIcon">✓</div>
+        <h3 id="resultTitle">Success</h3>
+        <p id="resultMessage"></p>
+        <button onclick="closeResultModal()">OK</button>
+      </div>
+    </div>
+
+    <script>
+      let subjects = {{ subjects | tojson }};
+      const imageMap = {
+        "Python Programming": "https://images.unsplash.com/photo-1587620962725-abab7fe55159",
+        "Web Development": "https://images.unsplash.com/photo-1521737604893-d14cc237f11d",
+        "Data Structures & Algorithms": "https://images.unsplash.com/photo-1518770660439-4636190af475",
+        "Machine Learning": "https://images.unsplash.com/photo-1555949963-aa79dcee981c",
+        "Java Programming": "https://images.unsplash.com/photo-1517430816045-df4b7de11d1d",
+        "Database & MySQL": "https://images.unsplash.com/photo-1544383835-bda2bc66a55d",
+        "React.js": "https://images.unsplash.com/photo-1633356122544-f134324a6cee",
+        "Cloud Computing (AWS)": "https://images.unsplash.com/photo-1518779578993-ec3579fee39f",
+      };
+      const fallbackImage = "https://images.unsplash.com/photo-1513258496099-48168024aec0";
+      const grid = document.getElementById("subjectsGrid");
+      const overlay = document.getElementById("overlay");
+      const modalTitle = document.getElementById("modalTitle");
+      let selectedSubjectId = null;
+      let editSubjectId = null;
+
+      function renderCards() {
+        grid.innerHTML = "";
+        subjects.forEach((s) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          const imgUrl = imageMap[s.subject_name] || fallbackImage;
+          card.innerHTML = `
+            <div class="card-actions">
+              <button data-action="edit" data-id="${s.subject_id}" title="Edit">✎</button>
+              <button class="btn-del" data-action="delete" data-id="${s.subject_id}" title="Delete">🗑</button>
+            </div>
+            <img src="${imgUrl}">
+            <div class="card-body">
+              <div class="card-title">${s.subject_name}</div>
+              <div class="card-desc">Click to enroll</div>
+            </div>
+          `;
+          card.onclick = () => openModal(s.subject_id, s.subject_name);
+          card.querySelector('[data-action="edit"]').onclick = (e) => { e.stopPropagation(); openEditModal(s.subject_id, s.subject_name); };
+          card.querySelector('[data-action="delete"]').onclick = (e) => { e.stopPropagation(); deleteSubjectConfirm(s.subject_id, s.subject_name); };
+          grid.appendChild(card);
+        });
+      }
+      renderCards();
+
+      // Open modal and store selected subject ID
+      function openModal(id, name) {
+        selectedSubjectId = id;
+        modalTitle.innerText = name;
+        overlay.classList.add("active");
+      }
+
+      // Close modal if clicked outside
+      overlay.onclick = (e) => {
+        if (e.target === overlay) overlay.classList.remove("active");
+      };
+
+      const resultOverlay = document.getElementById("resultOverlay");
+      resultOverlay.onclick = (e) => {
+        if (e.target === resultOverlay) closeResultModal();
+      };
+
+      function showResultModal(success, message) {
+        const modal = document.getElementById("resultModal");
+        const icon = document.getElementById("resultIcon");
+        const title = document.getElementById("resultTitle");
+        const msg = document.getElementById("resultMessage");
+
+        modal.classList.remove("success", "error");
+        modal.classList.add(success ? "success" : "error");
+        icon.textContent = success ? "✓" : "✕";
+        title.textContent = success ? "Success" : "Oops";
+        msg.textContent = message;
+        resultOverlay.classList.add("active");
+      }
+
+      function closeResultModal() {
+        resultOverlay.classList.remove("active");
+      }
+
+      function fetchSubjects() {
+        return fetch("/api/subjects").then((r) => r.json()).then((data) => {
+          subjects = data.subjects || data;
+          if (!Array.isArray(subjects)) subjects = [];
+          renderCards();
+        });
+      }
+
+      function openCreateModal() {
+        document.getElementById("createSubjectName").value = "";
+        document.getElementById("createOverlay").classList.add("active");
+      }
+      document.getElementById("createOverlay").onclick = (e) => {
+        if (e.target.id === "createOverlay") e.target.classList.remove("active");
+      };
+
+      function createSubject() {
+        const name = document.getElementById("createSubjectName").value.trim();
+        if (!name) { showResultModal(false, "Please enter a subject name."); return; }
+        fetch("/api/subjects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject_name: name }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            document.getElementById("createOverlay").classList.remove("active");
+            if (data.error) { showResultModal(false, data.error); return; }
+            showResultModal(true, "Subject created.");
+            fetchSubjects();
+          })
+          .catch(() => { showResultModal(false, "Failed to create subject."); });
+      }
+
+      function openEditModal(id, name) {
+        editSubjectId = id;
+        document.getElementById("editSubjectName").value = name;
+        document.getElementById("editOverlay").classList.add("active");
+        loadCurriculum(id);
+      }
+      document.getElementById("editOverlay").onclick = (e) => {
+        if (e.target.id === "editOverlay") e.target.classList.remove("active");
+      };
+
+      let curriculumItems = [];
+      function loadCurriculum(subjectId) {
+        fetch(`/api/subjects/${subjectId}/curriculum`)
+          .then((r) => r.json())
+          .then((data) => {
+            curriculumItems = data.curriculum || data || [];
+            if (!Array.isArray(curriculumItems)) curriculumItems = [];
+            renderCurriculumTable();
+          })
+          .catch(() => { curriculumItems = []; renderCurriculumTable(); });
+      }
+
+      function renderCurriculumTable() {
+        const tbody = document.getElementById("curriculumBody");
+        if (curriculumItems.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="curriculum-empty">No curriculum items yet. Add one below.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = curriculumItems.map((c) => `
+          <tr data-plan-id="${c.plan_id}">
+            <td>${c.day_number}</td>
+            <td>${c.topic || ""}</td>
+            <td>${c.youtube_link ? `<a href="${c.youtube_link}" target="_blank" rel="noopener">${c.youtube_link.length > 35 ? c.youtube_link.slice(0,35)+"…" : c.youtube_link}</a>` : "-"}</td>
+            <td>${(c.duration_type || "").replace("_", " ")}</td>
+            <td>
+              <button style="width:auto;padding:4px 8px;margin:0 4px 0 0;" onclick="editCurriculumRow(${c.plan_id})">Edit</button>
+              <button style="width:auto;padding:4px 8px;margin:0;background:#dc2626;" onclick="deleteCurriculumItem(${c.plan_id})">Delete</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      function addCurriculumItem() {
+        const day = parseInt(document.getElementById("currDay").value, 10);
+        const topic = document.getElementById("currTopic").value.trim();
+        const youtube = document.getElementById("currYoutube").value.trim();
+        const duration = document.getElementById("currDuration").value;
+        if (!topic) { showResultModal(false, "Topic is required."); return; }
+        fetch(`/api/subjects/${editSubjectId}/curriculum`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day_number: day || 1, topic, youtube_link: youtube, duration_type: duration }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.error) { showResultModal(false, data.error); return; }
+            loadCurriculum(editSubjectId);
+            document.getElementById("currDay").value = "";
+            document.getElementById("currTopic").value = "";
+            document.getElementById("currYoutube").value = "";
+          })
+          .catch(() => showResultModal(false, "Failed to add curriculum item."));
+      }
+
+      function deleteCurriculumItem(planId) {
+        if (!confirm("Delete this curriculum item?")) return;
+        fetch(`/api/curriculum/${planId}`, { method: "DELETE" })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.error) { showResultModal(false, data.error); return; }
+            loadCurriculum(editSubjectId);
+          })
+          .catch(() => showResultModal(false, "Failed to delete."));
+      }
+
+      function editCurriculumRow(planId) {
+        const item = curriculumItems.find((c) => c.plan_id === planId);
+        if (!item) return;
+        const topic = prompt("Topic", item.topic || "");
+        if (topic === null) return;
+        const youtube = prompt("YouTube Link", item.youtube_link || "");
+        if (youtube === null) return;
+        const dur = ["2_weeks", "1_month", "3_months"].indexOf(item.duration_type) >= 0 ? item.duration_type : "2_weeks";
+        fetch(`/api/curriculum/${planId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, youtube_link: youtube, duration_type: dur }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.error) { showResultModal(false, data.error); return; }
+            loadCurriculum(editSubjectId);
+          })
+          .catch(() => showResultModal(false, "Failed to update."));
+      }
+
+      function saveEditSubject() {
+        const name = document.getElementById("editSubjectName").value.trim();
+        if (!name) { showResultModal(false, "Subject name is required."); return; }
+        fetch(`/api/subjects/${editSubjectId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ subject_name: name }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            document.getElementById("editOverlay").classList.remove("active");
+            if (data.error) { showResultModal(false, data.error); return; }
+            showResultModal(true, "Subject updated.");
+            fetchSubjects();
+          })
+          .catch(() => showResultModal(false, "Failed to update subject."));
+      }
+
+      function deleteSubjectConfirm(id, name) {
+        if (!confirm(`Delete subject "${name}"? This will remove all enrollments and curriculum.`)) return;
+        fetch(`/api/subjects/${id}`, { method: "DELETE" })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.error) { showResultModal(false, data.error); return; }
+            showResultModal(true, "Subject deleted.");
+            fetchSubjects();
+          })
+          .catch(() => showResultModal(false, "Failed to delete subject."));
+      }
+
+      // Enroll function
+      function enroll() {
+        let duration = document.getElementById("duration").value;
+
+        fetch("/enroll", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            subject_id: selectedSubjectId,
+            duration: duration,
+          }),
+        })
+          .then((res) => {
+            overlay.classList.remove("active");
+            return res.json().then((data) => ({ res, data }));
+          })
+          .then(({ res, data }) => {
+            const isError = data.error || res.status >= 400;
+            const msg = data.message || data.error || (isError ? "Something went wrong" : "Enrolled successfully!");
+            showResultModal(!isError, msg);
+          })
+          .catch((err) => {
+            console.error(err);
+            overlay.classList.remove("active");
+            showResultModal(false, "Something went wrong. Please try again.");
+          });
+      }
+    </script>
+  </body>
+</html>

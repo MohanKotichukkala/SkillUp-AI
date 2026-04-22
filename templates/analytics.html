@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning Progress Dashboard</title>
+    <!-- Font: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #eef2f6;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #94a3b8;
+            --primary-blue: #3b82f6;
+            --accent-orange: #fb923c;
+            --accent-green: #22c55e;
+            --accent-pink: #f472b6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+       body {
+     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            display: flex;
+            height: 100vh;
+}
+
+
+        .sidebar {
+            width: 260px;
+            background: white;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 15px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #1e7b8f;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: #6b7280;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: #f3f4f6;
+        }
+
+        .nav-item.active {
+            background: #1e7b8f;
+            color: white;
+        }
+
+        .nav-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .user-section {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #e0f2f1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1e7b8f;
+            font-weight: 600;
+        }
+
+        .user-details h4 {
+            font-size: 14px;
+            color: #1f2937;
+            margin-bottom: 2px;
+        }
+
+        .user-details p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+       .main-content {
+    margin-left: 260px;   /* sidebar width */
+    padding: 40px 40px 0;
+}
+   
+        .page-header {
+            margin-bottom: 20px;
+        }
+
+        .page-header h1 {
+            font-size: 33px;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        /* --- Layout --- */
+       .dashboard-container {
+    margin-right: -10px;
+    margin-left: -20px;
+    padding: 24px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* --- Card Styles --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .col-span-2 {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 1024px) {
+            .col-span-2 {
+                grid-column: span 2; /* Still span 2 on tablets */
+            }
+        }
+        @media (max-width: 768px) {
+            .col-span-2 {
+                grid-column: span 1; /* Stack on mobile */
+            }
+        }
+
+        /* --- Typography & Headers --- */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: var(--text-gray);
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+            text-align: right;
+        }
+
+        .stat-group h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .stat-group span {
+            font-size: 10px;
+            color: var(--text-gray);
+            text-transform: uppercase;
+        }
+
+        /* --- Specific Widget Styles --- */
+
+        /* Widget 2: Donut Chart */
+        .donut-container {
+            position: relative;
+            height: 180px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .center-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #f1f5f9;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+        }
+        .donut-legend {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Widget 5: Exercise List */
+        .tab-menu {
+            display: flex;
+            gap: 12px;
+            font-size: 10px;
+            color: var(--text-gray);
+        }
+        .tab-menu span { cursor: pointer; }
+        .tab-menu span.active { color: var(--primary-blue); font-weight: bold; }
+        
+        .exercise-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 10px;
+        }
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ex-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .icon-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        .ex-info h4 { font-size: 13px; font-weight: 600; }
+        .ex-info p { font-size: 10px; color: var(--text-gray); }
+        .ex-score { text-align: right; }
+        .ex-score span { display: block; font-size: 9px; color: var(--text-gray); }
+        .ex-score strong { font-size: 12px; }
+
+        /* Canvas Containers to control chart size */
+        .chart-wrapper {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            min-height: 200px;
+        }
+        .radar-wrapper { min-height: 220px; }
+        .bar-wrapper { min-height: 180px; }
+        
+        /* Bottom stats for bar chart */
+        .bar-stats {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .bar-stat-item { text-align: center; }
+        .bar-stat-item strong { display: block; font-size: 12px; }
+        .bar-stat-item span { font-size: 10px; color: var(--text-gray); 
+        }
+
+         .logout:hover {
+  background-color: #fce8e8;
+  color: #c0392b;
+}
+
+.user-details .name {
+  max-width: 160px;        /* sidebar width prakaram adjust cheyyachu */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📚</div>
+            <span class="logo-text">StudyBuddy ✨</span>
+        </div>
+
+       <nav>
+  <a class="nav-item" href="{{ url_for('dashboard') }}">Dashboard</a>
+  <a class="nav-item" href="{{ url_for('subjects') }}">Subjects</a>
+  <a class="nav-item" href="{{ url_for('planner') }}">Planner</a>
+  <a class="nav-item active" href="{{ url_for('analytics') }}">Analytics</a>
+  <a class="nav-item" href="{{ url_for('aichat') }}">AI Chat</a>
+</nav>
+
+
+
+        <div class="user-section">
+           <a href="{{ url_for('profile') }}" class="user-info" style="text-decoration:none; color:inherit;">
+                <div class="user-avatar">{{ user[0]|upper }}</div>
+                <div class="user-details">
+                    <p class="name" title="{{ user }}">{{ user.split('@')[0] }}</p>
+                    <p class="role">Student</p>
+                </div>
+           </a>
+    <a href="{{ url_for('profile') }}" class="nav-item">Profile</a>
+    <a href="{{ url_for('logout') }}" class="nav-item logout">
+        <svg fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                  d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
+                  clip-rule="evenodd"/>
+        </svg>
+        <span>Sign Out</span>
+    </a>
+</div>
+    </div>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>Learning Analytics</h1>
+            <p>Track your study progress</p>
+        </div>
+
+
+    <div class="dashboard-container">
+        
+        <!-- 1. Learning Overview (Line Chart) -->
+        <div class="card col-span-2">
+            <div class="card-header">
+                <div>
+                    <h2>Learning Overview</h2>
+                    <p class="subtitle">Study hours over the last 14 days</p>
+                </div>
+                <div class="header-stats" id="learningStats">
+                    <div class="stat-group">
+                        <span>Tasks Completed</span>
+                        <h3 id="statTasks">0</h3>
+                    </div>
+                    <div class="stat-group">
+                        <span>Hours Studied</span>
+                        <h3 id="statHours">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-wrapper">
+                <canvas id="lineChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 2. Average Performance (Donut Chart) -->
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Average Performance</h2>
+                    <p class="subtitle">How's your percentage performance</p>
+                </div>
+            </div>
+            <div class="donut-container">
+                <div class="center-icon">
+                    <!-- SVG Check Icon -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <canvas id="donutChart"></canvas>
+            </div>
+            <div class="donut-legend" id="donutLegend">
+                <div class="legend-item">
+                    <span class="dot" style="background: #fb923c;"></span>
+                    <div class="stat-group" style="text-align:left">
+                        <h3 style="font-size:14px" id="donutCompleted">0</h3>
+                        <span>Completed</span>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <span class="dot" style="background: #3b82f6;"></span>
+                    <div class="stat-group" style="text-align:left">
+                        <h3 style="font-size:14px" id="donutTotal">0</h3>
+                        <span>Total Tasks</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Skill Developed (Radar Chart) -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Skill Developed</h2>
+                <span style="font-size:11px; color:#3b82f6; cursor:pointer;">See Details</span>
+            </div>
+            <div class="chart-wrapper radar-wrapper">
+                <canvas id="radarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 4. AI Chat Activity (Bar Chart) -->
+        <div class="card">
+            <div class="card-header">
+                <h2>AI Chat Activity</h2>
+                <span class="subtitle">Messages last 7 days</span>
+            </div>
+            <div class="chart-wrapper bar-wrapper">
+                <canvas id="chatBarChart"></canvas>
+            </div>
+            <div class="bar-stats" id="chatBarStats">
+                <div class="bar-stat-item">
+                    <strong id="todayChat">0</strong>
+                    <span>Today</span>
+                </div>
+                <div class="bar-stat-item">
+                    <strong id="weekChat">0</strong>
+                    <span>This Week</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Recently Completed Topics -->
+        <div class="card">
+            <div class="card-header">
+                <h2>Recently Completed</h2>
+                <div class="tab-menu">
+                    <span class="active">Topics</span>
+                </div>
+            </div>
+            <div class="exercise-list" id="recentExercises">
+                <div class="exercise-item" style="color:#94a3b8; font-size:13px;">
+                    Complete topics in the Planner to see them here.
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </div>
+
+    <script>
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#94a3b8';
+
+        let lineChart, donutChart, radarChart, chatBarChart;
+
+        function renderCharts(data) {
+            const colors = ['#3b82f6', '#fb923c', '#22c55e', '#f472b6', '#8b5cf6', '#06b6d4'];
+            const overview = data.learningOverview || {};
+            const perf = data.performance || {};
+            const skill = data.skillRadar || [];
+            const chatStats = data.chatStats || {};
+            const exercises = data.recentExercises || [];
+
+            document.getElementById('statTasks').textContent = overview.tasksCompleted ?? 0;
+            document.getElementById('statHours').textContent = overview.totalHours ?? 0;
+            document.getElementById('donutCompleted').textContent = perf.completedTasks ?? 0;
+            document.getElementById('donutTotal').textContent = perf.totalTasks ?? 0;
+            document.getElementById('todayChat').textContent = chatStats.todayMessages ?? 0;
+            document.getElementById('weekChat').textContent = chatStats.weekTotal ?? 0;
+
+            if (lineChart) lineChart.destroy();
+            lineChart = new Chart(document.getElementById('lineChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: overview.labels || [],
+                    datasets: [{
+                        label: 'Hours',
+                        data: overview.hoursData || [],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.05)',
+                        borderWidth: 2,
+                        pointBackgroundColor: '#fff',
+                        pointBorderColor: '#3b82f6',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    tooltip: {
+                        callbacks: { label: ctx => ctx.parsed.y + ' hrs' }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, border: { display: false }, grid: { borderDash: [4, 4], color: '#f1f5f9' } }
+                    }
+                }
+            });
+
+            const donutCompleted = perf.completedTasks ?? 0;
+            const donutTotal = Math.max(1, perf.totalTasks ?? 1);
+            if (donutChart) donutChart.destroy();
+            donutChart = new Chart(document.getElementById('donutChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Remaining'],
+                    datasets: [{
+                        data: [donutCompleted, donutTotal - donutCompleted],
+                        backgroundColor: ['#22c55e', '#e2e8f0'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%',
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            const radarLabels = skill.length ? skill.map(s => s.subject) : ['No subjects'];
+            const radarData = skill.length ? skill.map(s => s.progress) : [0];
+            if (radarChart) radarChart.destroy();
+            radarChart = new Chart(document.getElementById('radarChart').getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: radarLabels,
+                    datasets: [{
+                        label: 'Progress %',
+                        data: radarData,
+                        borderColor: '#fb923c',
+                        backgroundColor: 'rgba(251, 146, 60, 0.2)',
+                        borderWidth: 2,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#fb923c'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        r: {
+                            min: 0, max: 100,
+                            angleLines: { color: '#e2e8f0' },
+                            grid: { color: '#e2e8f0' },
+                            pointLabels: { font: { size: 10 }, color: '#94a3b8' },
+                            ticks: { display: false }
+                        }
+                    }
+                }
+            });
+
+            if (chatBarChart) chatBarChart.destroy();
+            chatBarChart = new Chart(document.getElementById('chatBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: chatStats.labels || [],
+                    datasets: [{
+                        data: chatStats.messages || [],
+                        backgroundColor: '#8b5cf6',
+                        borderRadius: 4,
+                        barPercentage: 0.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    tooltip: { callbacks: { label: ctx => ctx.parsed.y + ' msgs' } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { display: false }
+                    }
+                }
+            });
+
+            const exList = document.getElementById('recentExercises');
+            if (exercises.length === 0) {
+                exList.innerHTML = '<div class="exercise-item" style="color:#94a3b8; font-size:13px;">Complete topics in the Planner to see them here.</div>';
+            } else {
+                exList.innerHTML = exercises.map((ex, i) => `
+                    <div class="exercise-item">
+                        <div class="ex-left">
+                            <div class="icon-box" style="background: ${colors[i % colors.length]}">${(ex.topic || '?')[0]}</div>
+                            <div class="ex-info">
+                                <h4>${ex.topic || 'Topic'}</h4>
+                                <p>${ex.subject_name || ''}</p>
+                            </div>
+                        </div>
+                        <div class="ex-score">
+                            <span>Status</span>
+                            <strong>Done</strong>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        fetch('/api/analytics-data')
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) return;
+                renderCharts(data);
+            })
+            .catch(() => renderCharts({}));
+    </script>
+</body>
+</html>
